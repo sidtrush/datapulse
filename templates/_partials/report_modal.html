@@ -1,0 +1,51 @@
+<div class="modal fade dp-modal dp-report-modal" id="reportModal" tabindex="-1" aria-labelledby="reportTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-xl modal-dialog-scrollable">
+    <div class="modal-content" id="reportRoot" data-state="working">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="reportTitle">Analytics report</h2>
+          <p class="modal-sub" id="reportSub">A branded PDF with your KPIs, insights, segments, recommendations and charts.</p>
+        </div>
+        <div class="dp-report-tools">
+          <a class="btn btn-dp-primary btn-sm" id="reportDownload" href="#" hidden><i class="bi bi-download"></i><span>Download PDF</span></a>
+          <button class="btn btn-dp-ghost btn-sm" type="button" id="reportPrint" hidden><i class="bi bi-printer"></i><span>Print</span></button>
+          <button class="btn btn-dp-ghost btn-sm" type="button" id="reportRegenerate" hidden><i class="bi bi-arrow-repeat"></i><span>Regenerate</span></button>
+          <button type="button" class="btn dp-icon-btn" data-bs-dismiss="modal" aria-label="Close"><i class="bi bi-x-lg"></i></button>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- working -->
+        <section class="dp-report-working" aria-live="polite">
+          <div class="dp-doc-loader" aria-hidden="true">
+            <div class="dp-doc-sheet"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="dp-doc-sheet dp-doc-sheet-2"><i></i><i></i><i></i></div>
+          </div>
+          <h3 id="reportWorkTitle">Building your report</h3>
+          <p id="reportStage">Collecting analytics results</p>
+          <div class="progress dp-progress" role="progressbar" aria-label="Report progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div class="progress-bar" id="reportBar" style="width:0%"></div>
+          </div>
+        </section>
+
+        <!-- ready -->
+        <section class="dp-report-ready">
+          <div class="dp-report-meta" id="reportMeta"></div>
+          <iframe id="reportFrame" title="Analytics report preview" loading="lazy"></iframe>
+          <p class="dp-report-fallback">Preview not showing? Your browser may not display PDFs inline.
+            <a id="reportOpen" href="#" target="_blank" rel="noopener">Open it in a new tab</a> or use Download PDF.</p>
+        </section>
+
+        <!-- failed -->
+        <section class="dp-report-failed">
+          <div class="dp-alert dp-alert-error">
+            <i class="bi bi-exclamation-octagon"></i>
+            <div><strong>The report could not be generated</strong><p id="reportError"></p></div>
+          </div>
+          <button class="btn btn-dp-primary" type="button" id="reportRetry"><i class="bi bi-arrow-repeat"></i><span>Try again</span></button>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>

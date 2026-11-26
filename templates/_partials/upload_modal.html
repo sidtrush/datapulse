@@ -1,0 +1,87 @@
+<div class="modal fade dp-modal" id="uploadModal" tabindex="-1" aria-labelledby="uploadTitle" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content" id="uploadRoot" data-state="idle">
+
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="uploadTitle">Upload a dataset</h2>
+          <p class="modal-sub" id="uploadSub">DataPulse cleans the file, segments customers, builds recommendations and prepares your dashboard and report automatically.</p>
+        </div>
+        <button type="button" class="btn dp-icon-btn" data-bs-dismiss="modal" aria-label="Close" id="uploadClose"><i class="bi bi-x-lg"></i></button>
+      </div>
+
+      <div class="modal-body">
+        <!-- 1. choose a file -->
+        <section class="dp-up-pick">
+          <label class="dp-dropzone" id="dropzone" for="fileInput" tabindex="0">
+            <input type="file" id="fileInput" accept=".csv,.xlsx,.json" hidden>
+            <i class="bi bi-cloud-arrow-up"></i>
+            <strong>Drop your file here, or browse</strong>
+            <span>CSV, XLSX or JSON, up to {{ max_upload_mb }} MB</span>
+          </label>
+
+          <div class="dp-file-chip" id="fileChip" hidden>
+            <i class="bi bi-file-earmark-spreadsheet"></i>
+            <div><strong id="fileName">-</strong><span id="fileMeta">-</span></div>
+            <button type="button" class="btn dp-icon-btn" id="fileClear" aria-label="Remove file"><i class="bi bi-x-lg"></i></button>
+          </div>
+
+          <div class="dp-alert dp-alert-error" id="uploadError" role="alert" hidden>
+            <i class="bi bi-exclamation-octagon"></i>
+            <div><strong id="uploadErrorTitle">The file could not be used</strong><p id="uploadErrorText"></p></div>
+          </div>
+
+          <p class="dp-hint">
+            Columns are recognised by name. A customer, product, date and price (or revenue) column are required;
+            quantity, order id, country and category are used when present.
+          </p>
+
+          {% if recent_datasets %}
+          <div class="dp-recent" id="recentBox">
+            <h3>Recent datasets</h3>
+            <ul>
+              {% for d in recent_datasets %}
+              <li>
+                <div>
+                  <strong>{{ d.filename }}</strong>
+                  <span>{{ d.uploaded_at|nice_date }}{% if d.rows %}, {{ d.rows|number }} rows{% endif %}
+                    {% if d.status == 'failed' %}, failed{% elif d.status == 'processing' %}, processing{% endif %}</span>
+                </div>
+                {% if d.active %}
+                  <span class="dp-pill dp-pill-live">Showing now</span>
+                {% elif d.status == 'ready' %}
+                  <button class="btn btn-dp-ghost btn-sm" type="button" data-activate="{{ d.id }}">Open</button>
+                {% endif %}
+              </li>
+              {% endfor %}
+            </ul>
+          </div>
+          {% endif %}
+        </section>
+
+        <!-- 2. pipeline progress -->
+        <section class="dp-up-run" aria-live="polite">
+          <div class="dp-pulse" aria-hidden="true">
+            <svg viewBox="0 0 640 120" preserveAspectRatio="none">
+              <path class="dp-pulse-ghost" d="M0 70 H70 L90 70 L108 22 L132 108 L154 46 L170 70 H250 L270 70 L288 28 L312 104 L334 50 L350 70 H430 L450 70 L468 24 L492 106 L514 48 L530 70 H640"/>
+              <path class="dp-pulse-line" id="pulseLine" d="M0 70 H70 L90 70 L108 22 L132 108 L154 46 L170 70 H250 L270 70 L288 28 L312 104 L334 50 L350 70 H430 L450 70 L468 24 L492 106 L514 48 L530 70 H640"/>
+            </svg>
+            <div class="dp-pulse-pct"><span id="runPct">0</span>%</div>
+          </div>
+          <h3 class="dp-run-title" id="runTitle">Preparing your dashboard</h3>
+          <p class="dp-run-file" id="runFile"></p>
+          <ol class="dp-stages" id="runStages"></ol>
+        </section>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-dp-ghost" data-bs-dismiss="modal" id="uploadCancel">Cancel</button>
+        <button type="button" class="btn btn-dp-ghost" id="uploadRetry" hidden><i class="bi bi-arrow-counterclockwise"></i><span>Choose another file</span></button>
+        <button type="button" class="btn btn-dp-primary" id="uploadStart" disabled>
+          <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+          <i class="bi bi-lightning-charge" id="uploadStartIcon"></i><span id="uploadStartText">Analyse dataset</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

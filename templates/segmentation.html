@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block subtitle %}{% if ds %}RFM scoring and K-Means clustering of {{ summary.customers|number }} customers{% else %}{{ app_subtitle }}{% endif %}{% endblock %}
+{% block export_items %}{% set chart_scope = 'segmentation' %}{% include "_partials/export_items.html" %}
+<li><hr class="dropdown-divider"></li>
+<li><h6 class="dropdown-header">Customer segments</h6></li>
+<li><a class="dropdown-item" href="#" data-export="segments" data-format="csv"><i class="bi bi-filetype-csv"></i>All customers with segment (CSV)</a></li>
+<li><a class="dropdown-item" href="#" data-export="segments" data-format="xlsx"><i class="bi bi-file-earmark-excel"></i>All customers with segment (Excel)</a></li>
+{% endblock %}
+
+{% macro chart_card(key, size='lg-6') %}
+<div class="col-12 col-{{ size }}">
+  <article class="dp-card dp-chart-card" data-chart="{{ key }}">
+    <header>
+      <h3>{{ chart_titles[key] }}</h3>
+      <button class="btn dp-icon-btn" type="button" data-expand="{{ key }}" aria-label="Expand {{ chart_titles[key] }}"><i class="bi bi-arrows-fullscreen"></i></button>
+    </header>
+    <div class="dp-plot"><div class="dp-skel dp-skel-plot"></div></div>
+  </article>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% if not ds %}
+  {% include "_partials/empty_state.html" %}
+{% else %}
+
+<section class="dp-facts" aria-label="Segmentation summary">
+  <div class="dp-fact"><span>Customers analysed</span><strong>{{ summary.customers|number }}</strong></div>
+  <div class="dp-fact"><span>Segments found</span><strong>{{ summary.k }}</strong></div>
+  <div class="dp-fact"><span>Silhouette score</span><strong>{{ '%.3f'|format(summary.silhouette) if summary.silhouette is not none else 'n/a' }}</strong></div>
+  <div class="dp-fact"><span>VIP customers</span><strong>{{ summary.vip_count|number }}</strong></div>
+  <div class="dp-fact"><span>Repeat customers</span><strong>{{ summary.repeat_customers|number }}</strong></div>
+  <div class="dp-fact"><span>Recency measured on</span><strong>{{ summary.snapshot_date }}</strong></div>
+</section>
+
+<section aria-labelledby="segTitle">
+  <div class="dp-section-head">
+    <h2 id="segTitle">Customer segments</h2>
+    <p>Each cluster is labelled by ranking its average recency, frequency and spend.</p>
+  </div>
+  <div class="dp-segments">
+    {% for s in stats %}
+    <article class="dp-segment" style="--seg: {{ segment_colors.get(s.Segment, '#7C3AED') }}">
+      <header>
+        <h3>{{ s.Segment }}</h3>
+        <strong>{{ s.Customers|number }}</strong>
+      </header>
+      <p class="dp-segment-share">{{ s.CustomerShare|pct }} of customers, {{ s.RevenueShare|pct }} of revenue</p>
+      <dl>
+        <div><dt>Last purchase</dt><dd>{{ '%.0f'|format(s.AvgRecency) }} days ago</dd></div>
+        <div><dt>Orders</dt><dd>{{ '%.1f'|format(s.AvgFrequency) }}</dd></div>
+        <div><dt>Spend</dt><dd>{{ s.AvgMonetary|money }}</dd></div>
+      </dl>
+      <p class="dp-segment-text">{{ s.Description }}</p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="segChartsTitle">
+  <div class="dp-section-head"><h2 id="segChartsTitle">Segment charts</h2></div>
+  <div class="row g-3">
+    {{ chart_card('rfm_scatter', 'xl-12') }}
+    {{ chart_card('cluster_distribution', 'xl-4') }}
+    {{ chart_card('revenue_by_cluster', 'xl-4') }}
+    {{ chart_card('customers_by_cluster', 'xl-4') }}
+    {{ chart_card('rfm_radar') }}
+    {{ chart_card('segment_funnel') }}
+    {{ chart_card('k_selection') }}
+    <div class="col-12 col-lg-6">
+      <article class="dp-card dp-explain">
+        <h3>How the segments are chosen</h3>
+        <ol>
+          <li>Every customer is scored on <strong>recency</strong> (days since the last order), <strong>frequency</strong> (distinct orders) and <strong>monetary</strong> value (total spend).</li>
+          <li>The scores are log-transformed and standardised so a few very large buyers do not dominate.</li>
+          <li>K-Means is run for {{ summary.k_scores|map(attribute='k')|min }} to {{ summary.k_scores|map(attribute='k')|max }} clusters and the silhouette score decides how many segments to keep{% if summary.silhouette is not none %}; {{ summary.k }} scored {{ '%.2f'|format(summary.silhouette) }}{% endif %}.</li>
+          <li>Clusters are ranked by their average profile and named VIP, Loyal, Regular, At Risk or Lost.</li>
+        </ol>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="dp-card dp-segment-table" aria-labelledby="statsTitle">
+  <header><h2 id="statsTitle">Cluster statistics</h2></header>
+  <div class="dp-table-wrap" tabindex="0" role="region" aria-label="Cluster statistics">
+    <table class="dp-table">
+      <thead><tr>
+        <th>Segment</th><th class="num">Customers</th><th class="num">Share</th><th class="num">Avg recency (days)</th>
+        <th class="num">Avg orders</th><th class="num">Avg spend</th><th class="num">Avg order value</th>
+        <th class="num">Revenue</th><th class="num">Revenue share</th>
+      </tr></thead>
+      <tbody>
+        {% for s in stats %}
+        <tr>
+          <td><span class="dp-dot" style="background: {{ segment_colors.get(s.Segment, '#7C3AED') }}"></span>{{ s.Segment }}</td>
+          <td class="num">{{ s.Customers|number }}</td><td class="num">{{ s.CustomerShare|pct }}</td>
+          <td class="num">{{ '%.0f'|format(s.AvgRecency) }}</td><td class="num">{{ '%.1f'|format(s.AvgFrequency) }}</td>
+          <td class="num">{{ '{:,.2f}'.format(s.AvgMonetary) }}</td><td class="num">{{ '{:,.2f}'.format(s.AvgOrderValue) }}</td>
+          <td class="num">{{ '{:,.2f}'.format(s.TotalRevenue) }}</td><td class="num">{{ s.RevenueShare|pct }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="dp-card dp-explorer" aria-labelledby="explorerTitle">
+  <header>
+    <div>
+      <h2 id="explorerTitle">Customer explorer</h2>
+      <p id="explorerInfo">Top customers by revenue</p>
+    </div>
+    <div class="dp-tabs" role="tablist" aria-label="Segment">
+      <button type="button" class="dp-tab active" role="tab" aria-selected="true" data-segment="">All</button>
+      {% for name in segments %}
+      <button type="button" class="dp-tab" role="tab" aria-selected="false" data-segment="{{ name }}" style="--seg: {{ segment_colors.get(name, '#7C3AED') }}">{{ name.replace(' Customers', '') }}</button>
+      {% endfor %}
+    </div>
+  </header>
+  <div class="dp-table-wrap" tabindex="0" role="region" aria-label="Customers in the selected segment">
+    <table class="dp-table" id="explorerTable"><thead></thead><tbody></tbody></table>
+  </div>
+</section>
+
+{% include "_partials/chart_modal.html" %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ds %}<script src="{{ asset('js/segmentation.js') }}"></script>{% endif %}
+{% endblock %}

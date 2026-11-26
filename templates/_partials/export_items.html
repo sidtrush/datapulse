@@ -1,0 +1,18 @@
+{# Export menu entries. `chart_scope` selects which page's charts are exported. #}
+<li><h6 class="dropdown-header">Insights</h6></li>
+<li><a class="dropdown-item" href="#" data-export="insights" data-format="csv"><i class="bi bi-filetype-csv"></i>Insights as CSV</a></li>
+<li><a class="dropdown-item" href="#" data-export="insights" data-format="xlsx"><i class="bi bi-file-earmark-excel"></i>Insights as Excel</a></li>
+<li><a class="dropdown-item" href="#" data-export="insights" data-format="json"><i class="bi bi-filetype-json"></i>Insights as JSON</a></li>
+<li><hr class="dropdown-divider"></li>
+<li><h6 class="dropdown-header">Recommendations</h6></li>
+<li><a class="dropdown-item" href="#" data-export="recommendations" data-format="csv"><i class="bi bi-filetype-csv"></i>Recommendations as CSV</a></li>
+<li><a class="dropdown-item" href="#" data-export="recommendations" data-format="xlsx"><i class="bi bi-file-earmark-excel"></i>Recommendations as Excel</a></li>
+<li><hr class="dropdown-divider"></li>
+<li><h6 class="dropdown-header">{{ 'Dataset with current filters' if chart_scope == 'dashboard' else 'Dataset' }}</h6></li>
+<li><a class="dropdown-item" href="#" data-export="dataset" data-format="csv"><i class="bi bi-filetype-csv"></i>Dataset as CSV</a></li>
+<li><a class="dropdown-item" href="#" data-export="dataset" data-format="xlsx"><i class="bi bi-file-earmark-excel"></i>Dataset as Excel</a></li>
+<li><a class="dropdown-item" href="#" data-export="dataset" data-format="json"><i class="bi bi-filetype-json"></i>Dataset as JSON</a></li>
+<li><hr class="dropdown-divider"></li>
+<li><h6 class="dropdown-header">Charts on this page</h6></li>
+<li><a class="dropdown-item" href="#" data-export="charts" data-format="png" data-scope="{{ chart_scope }}"><i class="bi bi-file-earmark-zip"></i>Images (PNG, zipped)</a></li>
+<li><a class="dropdown-item" href="#" data-export="charts" data-format="html" data-scope="{{ chart_scope }}"><i class="bi bi-filetype-html"></i>Interactive HTML</a></li>

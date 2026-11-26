@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block subtitle %}{{ status }}{% endblock %}
+{% block actions %}{% endblock %}
+{% block content %}
+<section class="dp-empty dp-empty-error">
+  <div class="dp-empty-icon"><i class="bi bi-{{ 'database-x' if status == 503 else 'exclamation-triangle' }}"></i></div>
+  <h2>{{ error_title }}</h2>
+  <p>{{ message }}</p>
+  {% if hint %}<p class="dp-empty-hint">{{ hint }}</p>{% endif %}
+  <div class="dp-empty-actions">
+    <a class="btn btn-dp-primary" href="{{ url_for('main.dashboard') }}"><i class="bi bi-speedometer2"></i><span>Back to dashboard</span></a>
+    <button class="btn btn-dp-ghost" type="button" onclick="location.reload()"><i class="bi bi-arrow-clockwise"></i><span>Reload</span></button>
+  </div>
+</section>
+{% endblock %}

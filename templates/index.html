@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block subtitle %}{% if ds %}{{ ds.filename }}, {{ meta.date_min[:10] }} to {{ meta.date_max[:10] }}{% else %}{{ app_subtitle }}{% endif %}{% endblock %}
+{% block export_items %}{% set chart_scope = 'dashboard' %}{% include "_partials/export_items.html" %}{% endblock %}
+
+{% macro chart_card(key, size='lg-6', height='') %}
+<div class="col-12 col-{{ size }}">
+  <article class="dp-card dp-chart-card" data-chart="{{ key }}">
+    <header>
+      <h3>{{ chart_titles[key] }}</h3>
+      <button class="btn dp-icon-btn" type="button" data-expand="{{ key }}" aria-label="Expand {{ chart_titles[key] }}"><i class="bi bi-arrows-fullscreen"></i></button>
+    </header>
+    <div class="dp-plot {{ height }}"><div class="dp-skel dp-skel-plot"></div></div>
+  </article>
+</div>
+{% endmacro %}
+
+{% block content %}
+{% if not ds %}
+  {% include "_partials/empty_state.html" %}
+{% else %}
+
+<!-- Dataset information -->
+<section class="dp-facts" aria-label="Dataset information">
+  <div class="dp-fact dp-fact-name">
+    <i class="bi bi-file-earmark-bar-graph"></i>
+    <div><span>Dataset</span><strong title="{{ ds.filename }}">{{ ds.filename }}</strong></div>
+  </div>
+  <div class="dp-fact"><span>Rows analysed</span><strong>{{ meta.final_rows|number }}</strong></div>
+  <div class="dp-fact"><span>Columns</span><strong>{{ meta.original_columns }}</strong></div>
+  <div class="dp-fact"><span>Missing values</span><strong>{{ meta.missing_values|number }}</strong></div>
+  <div class="dp-fact"><span>Duplicates removed</span><strong>{{ meta.duplicates_removed|number }}</strong></div>
+  <div class="dp-fact"><span>File size</span><strong>{{ meta.file_size_human }}</strong></div>
+  <div class="dp-fact"><span>Processed in</span><strong>{{ '%.1f'|format(meta.processing_time_seconds or 0) }} s</strong></div>
+</section>
+
+<!-- Global filters -->
+<section class="dp-card dp-filters" aria-labelledby="filtersTitle">
+  <header>
+    <h2 id="filtersTitle"><i class="bi bi-funnel"></i>Filters</h2>
+    <p id="filterSummary">All {{ meta.final_rows|number }} rows are included.</p>
+  </header>
+  <form id="filterForm" autocomplete="off" novalidate>
+    <div class="dp-field">
+      <label for="dateFrom">From</label>
+      <input type="date" id="dateFrom" name="date_from" min="{{ filter_options.date_min }}" max="{{ filter_options.date_max }}">
+    </div>
+    <div class="dp-field">
+      <label for="dateTo">To</label>
+      <input type="date" id="dateTo" name="date_to" min="{{ filter_options.date_min }}" max="{{ filter_options.date_max }}">
+    </div>
+    <div class="dp-field">
+      <label id="countriesLabel">Country</label>
+      <div class="dp-multi" id="multiCountries" data-multi="countries" aria-labelledby="countriesLabel"></div>
+    </div>
+    <div class="dp-field">
+      <label id="categoriesLabel">Category</label>
+      <div class="dp-multi" id="multiCategories" data-multi="categories" aria-labelledby="categoriesLabel"></div>
+    </div>
+    <div class="dp-field dp-field-customer">
+      <label for="customerInput">Customer</label>
+      <div class="dp-typeahead">
+        <input type="text" id="customerInput" placeholder="Search customer ID" role="combobox" aria-expanded="false" aria-controls="customerSuggest" aria-autocomplete="list">
+        <ul id="customerSuggest" role="listbox" hidden></ul>
+      </div>
+      <div class="dp-chips" id="customerChips"></div>
+    </div>
+    <div class="dp-field dp-field-range">
+      <label for="revMin">Line revenue</label>
+      <div class="dp-range">
+        <input type="number" step="any" id="revMin" name="revenue_min" placeholder="{{ '%g'|format(filter_options.revenue_min) }}" aria-label="Minimum line revenue">
+        <span>to</span>
+        <input type="number" step="any" id="revMax" name="revenue_max" placeholder="{{ '%g'|format(filter_options.revenue_max) }}" aria-label="Maximum line revenue">
+      </div>
+    </div>
+    <div class="dp-field dp-field-range">
+      <label for="qtyMin">Quantity</label>
+      <div class="dp-range">
+        <input type="number" step="any" id="qtyMin" name="quantity_min" placeholder="{{ '%g'|format(filter_options.quantity_min) }}" aria-label="Minimum quantity">
+        <span>to</span>
+        <input type="number" step="any" id="qtyMax" name="quantity_max" placeholder="{{ '%g'|format(filter_options.quantity_max) }}" aria-label="Maximum quantity">
+      </div>
+    </div>
+    <div class="dp-filter-actions">
+      <button type="submit" class="btn btn-dp-primary" id="applyFilters"><i class="bi bi-check2"></i><span>Apply filters</span></button>
+      <button type="button" class="btn btn-dp-ghost" id="resetFilters"><i class="bi bi-x-circle"></i><span>Reset</span></button>
+    </div>
+  </form>
+  <script type="application/json" id="filterOptions">{{ filter_options|tojson }}</script>
+</section>
+
+<div class="dp-alert dp-alert-info" id="filterEmpty" role="status" hidden>
+  <i class="bi bi-search"></i>
+  <div><strong>No records match these filters</strong><p>Widen the date range or remove a filter to see data again.</p></div>
+</div>
+
+<div id="dashBody" aria-busy="true">
+  <!-- KPI cards -->
+  <section class="dp-kpis" id="kpiGrid" aria-label="Key performance indicators">
+    {% for _ in range(6) %}<div class="dp-kpi dp-skel"></div>{% endfor %}
+  </section>
+
+  <!-- insight cards -->
+  <section aria-labelledby="insightsTitle">
+    <div class="dp-section-head">
+      <h2 id="insightsTitle">Business insights</h2>
+      <p>Calculated from the rows currently included.</p>
+    </div>
+    <div class="dp-insights" id="insightGrid">
+      {% for _ in range(8) %}<div class="dp-insight dp-skel"></div>{% endfor %}
+    </div>
+  </section>
+
+  <!-- charts -->
+  <section aria-labelledby="salesTitle">
+    <div class="dp-section-head"><h2 id="salesTitle">Sales performance</h2></div>
+    <div class="row g-3">
+      {{ chart_card('monthly_revenue', 'xl-8') }}
+      {{ chart_card('category_distribution', 'xl-4') }}
+      {{ chart_card('top_products') }}
+      {{ chart_card('sales_by_country') }}
+      {{ chart_card('orders_per_month') }}
+      {{ chart_card('customer_trend') }}
+      {{ chart_card('top_customers') }}
+      {{ chart_card('revenue_distribution') }}
+    </div>
+  </section>
+
+  <section aria-labelledby="deepTitle">
+    <div class="dp-section-head"><h2 id="deepTitle">Patterns and outlook</h2></div>
+    <div class="row g-3">
+      {{ chart_card('revenue_forecast', 'xl-8') }}
+      {{ chart_card('customer_distribution', 'xl-4') }}
+      {{ chart_card('revenue_heatmap', 'xl-12') }}
+    </div>
+  </section>
+</div>
+
+<!-- dataset preview -->
+<section class="dp-card dp-preview" aria-labelledby="previewTitle" data-per-page="{{ preview_size }}">
+  <header>
+    <div>
+      <h2 id="previewTitle">Dataset preview</h2>
+      <p id="previewInfo">Loading rows</p>
+    </div>
+    <div class="dp-search">
+      <i class="bi bi-search"></i>
+      <input type="search" id="previewSearch" placeholder="Search invoice, product, customer or country" aria-label="Search the dataset">
+    </div>
+  </header>
+  <div class="dp-table-wrap" tabindex="0" role="region" aria-label="Dataset rows">
+    <table class="dp-table" id="previewTable"><thead></thead><tbody></tbody></table>
+  </div>
+  <footer>
+    <nav aria-label="Dataset pages"><ul class="pagination dp-pager" id="previewPager"></ul></nav>
+  </footer>
+</section>
+
+{% include "_partials/chart_modal.html" %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ds %}<script src="{{ asset('js/dashboard.js') }}"></script>{% endif %}
+{% endblock %}

@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>{{ title }} - {{ app_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ asset('img/favicon.svg') }}">
+  <link rel="preload" as="font" type="font/woff2" crossorigin href="{{ url_for('static', filename='vendor/fonts/manrope-latin-wght-normal.woff2') }}">
+  <link rel="stylesheet" href="{{ asset('vendor/bootstrap/bootstrap.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('vendor/bootstrap-icons/bootstrap-icons.min.css') }}">
+  <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+  {% block head %}{% endblock %}
+</head>
+<body class="page-{{ page }}">
+<a class="visually-hidden-focusable dp-skip" href="#content">Skip to content</a>
+
+<div class="dp-shell">
+  {% include "_partials/sidebar.html" %}
+  <div class="dp-rail-backdrop" data-rail-close></div>
+
+  <div class="dp-main">
+    <header class="dp-top">
+      <button class="btn dp-icon-btn dp-rail-toggle" type="button" data-rail-open aria-label="Open navigation">
+        <i class="bi bi-list"></i>
+      </button>
+      <div class="dp-top-title">
+        <h1>{{ title }}</h1>
+        <p>{% block subtitle %}{{ app_subtitle }}{% endblock %}</p>
+      </div>
+      <div class="dp-top-actions">
+        {% block actions %}
+          <button class="btn btn-dp-ghost" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal">
+            <i class="bi bi-cloud-arrow-up"></i><span>Upload dataset</span>
+          </button>
+          {% if current %}
+          <div class="dropdown">
+            <button class="btn btn-dp-ghost dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <i class="bi bi-download"></i><span>Export</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end dp-menu">
+              {% block export_items %}{% endblock %}
+            </ul>
+          </div>
+          <button class="btn btn-dp-primary" type="button" id="reportBtn">
+            <i class="bi bi-file-earmark-pdf"></i><span>Export Analytics Report</span>
+          </button>
+          {% endif %}
+        {% endblock %}
+      </div>
+    </header>
+
+    <main class="dp-content" id="content">
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="dp-footer">
+      <span>{{ copyright }}</span>
+      <span>{{ app_tagline }}</span>
+      <span>v{{ app_version }}</span>
+    </footer>
+  </div>
+</div>
+
+{% include "_partials/upload_modal.html" %}
+{% if current %}{% include "_partials/report_modal.html" %}{% endif %}
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+<script>
+  window.DP_CONFIG = {{ {
+    "urls": {
+      "upload": url_for('main.upload'),
+      "job": "/api/jobs/",
+      "dashboard": url_for('main.api_dashboard'),
+      "charts": "/api/charts/",
+      "customers": url_for('main.api_customers'),
+      "preview": url_for('main.api_preview'),
+      "segmentCustomers": url_for('main.api_segment_customers'),
+      "recommendations": url_for('main.api_recommendations'),
+      "datasets": url_for('main.api_datasets'),
+      "activate": "/api/datasets/",
+      "reportGenerate": url_for('main.api_report_generate'),
+      "reportStatus": url_for('main.api_report_status'),
+      "home": url_for('main.dashboard'),
+      "exports": {
+        "insights": url_for('main.export_insights'),
+        "recommendations": url_for('main.export_recommendations'),
+        "segments": url_for('main.export_segments'),
+        "dataset": url_for('main.export_dataset'),
+        "charts": url_for('main.export_charts')
+      }
+    },
+    "maxUploadMb": max_upload_mb,
+    "stages": pipeline_stages,
+    "extensions": allowed_extensions,
+    "hasDataset": current is not none,
+    "page": page
+  }|tojson }};
+</script>
+<script src="{{ url_for('main.plotly_js') }}"></script>
+<script src="{{ asset('vendor/bootstrap/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ asset('js/app.js') }}"></script>
+<script src="{{ asset('js/upload.js') }}"></script>
+{% if current %}<script src="{{ asset('js/report.js') }}"></script>{% endif %}
+{% block scripts %}{% endblock %}
+</body>
+</html>

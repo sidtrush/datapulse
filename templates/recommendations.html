@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block subtitle %}{% if ds %}Based on {{ stats.orders|number }} orders and {{ stats.products_considered|number }} products{% else %}{{ app_subtitle }}{% endif %}{% endblock %}
+{% block export_items %}{% set chart_scope = 'recommendations' %}{% include "_partials/export_items.html" %}{% endblock %}
+
+{% macro chart_card(key, size='lg-6') %}
+<div class="col-12 col-{{ size }}">
+  <article class="dp-card dp-chart-card" data-chart="{{ key }}">
+    <header>
+      <h3>{{ chart_titles[key] }}</h3>
+      <button class="btn dp-icon-btn" type="button" data-expand="{{ key }}" aria-label="Expand {{ chart_titles[key] }}"><i class="bi bi-arrows-fullscreen"></i></button>
+    </header>
+    <div class="dp-plot"><div class="dp-skel dp-skel-plot"></div></div>
+  </article>
+</div>
+{% endmacro %}
+
+{% macro rec_card(item) %}
+<article class="card dp-rec" style="--reason: {{ item.color }}">
+  <div class="dp-rec-top">
+    <div class="dp-rec-rank" aria-label="Recommendation {{ item.rank }}">{{ item.rank }}</div>
+    <span class="dp-rec-cat" title="{{ item.category }}">{{ item.category }}</span>
+  </div>
+  <div class="dp-rec-body">
+    <h3 class="card-title">{{ item.product }}</h3>
+    <p class="dp-rec-reason"><i class="bi bi-stars"></i>{{ item.reason }}</p>
+    <p class="dp-rec-detail card-text">{{ item.detail }}</p>
+  </div>
+</article>
+{% endmacro %}
+
+{% block content %}
+{% if not ds %}
+  {% include "_partials/empty_state.html" %}
+{% else %}
+
+<section aria-labelledby="recTitle">
+  <div class="dp-section-head dp-section-head-row">
+    <div>
+      <h2 id="recTitle">Recommended products</h2>
+      <p>Chosen from purchase patterns across customers with item-based cosine similarity, then checked against baskets, repeat buying, demand and momentum.</p>
+    </div>
+    <div class="dp-more">
+      <span id="recCount" aria-live="polite">Showing {{ first_items|length }} of {{ pool_size }}</span>
+      <button class="btn btn-dp-primary" type="button" id="moreBtn" {% if pool_size <= first_items|length %}disabled{% endif %}>
+        <span class="spinner-border spinner-border-sm" aria-hidden="true" hidden></span>
+        <i class="bi bi-plus-lg"></i><span>Generate More Recommendations</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="dp-recs" id="recGrid">
+    {% for item in first_items %}{{ rec_card(item) }}{% endfor %}
+  </div>
+  <p class="dp-recs-end" id="recEnd" hidden>That is every recommendation DataPulse found for this dataset.</p>
+</section>
+
+<section aria-labelledby="whyTitle">
+  <div class="dp-section-head"><h2 id="whyTitle">Why products are recommended</h2></div>
+  <div class="dp-legend">
+    {% for reason, color in reasons %}
+    <span class="dp-legend-item" style="--reason: {{ color }}"><i></i>{{ reason }}</span>
+    {% endfor %}
+  </div>
+</section>
+
+<section aria-labelledby="recChartsTitle">
+  <div class="dp-section-head"><h2 id="recChartsTitle">Recommendation insights</h2></div>
+  <div class="row g-3">
+    {{ chart_card('rec_network', 'xl-12') }}
+    <div class="col-12 col-xl-5">
+      <article class="dp-card dp-fbt">
+        <header><h3>Frequently bought together</h3></header>
+        {% if fbt %}
+        <ol>
+          {% for pair in fbt %}
+          <li>
+            <div><strong>{{ pair.a }}</strong><i class="bi bi-plus-lg" aria-hidden="true"></i><strong>{{ pair.b }}</strong></div>
+            <span>{{ pair.orders|number }} orders</span>
+          </li>
+          {% endfor %}
+        </ol>
+        {% else %}
+        <p class="dp-muted">Not enough multi-product orders to find pairs.</p>
+        {% endif %}
+      </article>
+    </div>
+    {{ chart_card('rec_fbt', 'xl-7') }}
+    {{ chart_card('rec_top', 'xl-7') }}
+    {{ chart_card('rec_categories', 'xl-5') }}
+  </div>
+</section>
+
+{% include "_partials/chart_modal.html" %}
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if ds %}
+<script>window.DP_REC = {{ {"offset": first_items|length, "total": pool_size}|tojson }};</script>
+<script src="{{ asset('js/recommendations.js') }}"></script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,31 @@
+# ── Web framework ────────────────────────────────────────────
+Flask>=3.0,<4.0
+Werkzeug>=3.0,<4.0
+python-dotenv>=1.0
+
+# ── Data processing ──────────────────────────────────────────
+pandas>=2.1,<4.0
+numpy>=1.26
+openpyxl>=3.1            # .xlsx read / write
+
+# ── Machine learning ─────────────────────────────────────────
+scikit-learn>=1.3        # K-Means, cosine similarity, scaling
+scipy>=1.11              # sparse matrices for the recommender
+
+# ── Visualisation (interactive Plotly only) ──────────────────
+plotly>=5.18,<6.0
+# static chart rendering for the PDF report (bundles its own Chromium).
+# 0.2.1 hangs forever on many Windows machines (its Chromium never starts), so Windows uses 0.1.0.post1.
+kaleido==0.2.1; sys_platform != "win32"
+kaleido==0.1.0.post1; sys_platform == "win32"
+
+# ── Database ─────────────────────────────────────────────────
+pymongo>=4.6
+
+# ── PDF report ───────────────────────────────────────────────
+reportlab>=4.0
+
+# ── Development / testing (optional) ────────────────────────
+pytest>=8.0
+mongomock>=4.1           # in-memory MongoDB used by the test-suite only
+pymupdf>=1.24            # used by the tests to rasterise / inspect the generated PDF

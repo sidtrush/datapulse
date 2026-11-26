@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ app_name }} analytics report</title>
+  <style>
+    html, body { height: 100%; margin: 0; background: #0B1026; font-family: system-ui, "Segoe UI", sans-serif; color: #E8ECFF; }
+    .bar { display: flex; gap: 12px; align-items: center; padding: 10px 16px; background: #121A3A; border-bottom: 1px solid #263068; }
+    .bar button { background: #7C3AED; color: #fff; border: 0; border-radius: 10px; padding: 8px 16px; font: inherit; cursor: pointer; }
+    .bar span { color: #9AA5CE; font-size: .9rem; }
+    iframe { width: 100%; height: calc(100% - 53px); border: 0; background: #fff; }
+    @media print { .bar { display: none; } iframe { height: 100vh; } }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button type="button" onclick="printReport()">Print report</button>
+    <span>{{ ds.filename }}</span>
+  </div>
+  <iframe id="pdf" src="{{ pdf_url }}" title="Analytics report"></iframe>
+  <script>
+    function printReport() {
+      var frame = document.getElementById('pdf');
+      try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) { window.print(); }
+    }
+    document.getElementById('pdf').addEventListener('load', function () { setTimeout(printReport, 400); });
+  </script>
+</body>
+</html>

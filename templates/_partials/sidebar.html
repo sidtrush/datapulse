@@ -1,0 +1,43 @@
+<aside class="dp-rail" id="rail" aria-label="Main navigation">
+  <div class="dp-brand">
+    <svg class="dp-brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+      <defs><linearGradient id="bm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8B5CF6"/><stop offset="1" stop-color="#5B21B6"/></linearGradient></defs>
+      <rect width="64" height="64" rx="16" fill="url(#bm)"/>
+      <path d="M8 34h11l5-15 8 28 6-20 4 7h14" fill="none" stroke="#fff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+    <div>
+      <span class="dp-brand-name">{{ app_name }}</span>
+      <span class="dp-brand-sub">Analytics &amp; recommendations</span>
+    </div>
+    <button class="btn dp-icon-btn dp-rail-close" type="button" data-rail-close aria-label="Close navigation"><i class="bi bi-x-lg"></i></button>
+  </div>
+
+  <nav class="dp-nav">
+    <a class="dp-nav-link {{ 'active' if page == 'dashboard' }}" href="{{ url_for('main.dashboard') }}" {% if page == 'dashboard' %}aria-current="page"{% endif %}>
+      <i class="bi bi-speedometer2"></i><span>Dashboard</span>
+    </a>
+    <a class="dp-nav-link {{ 'active' if page == 'segmentation' }}" href="{{ url_for('main.segmentation') }}" {% if page == 'segmentation' %}aria-current="page"{% endif %}>
+      <i class="bi bi-people"></i><span>Customer segmentation</span>
+    </a>
+    <a class="dp-nav-link {{ 'active' if page == 'recommendations' }}" href="{{ url_for('main.recommendations') }}" {% if page == 'recommendations' %}aria-current="page"{% endif %}>
+      <i class="bi bi-bag-heart"></i><span>Product recommendations</span>
+    </a>
+  </nav>
+
+  <div class="dp-rail-foot">
+    <button class="btn btn-dp-primary w-100" type="button" data-bs-toggle="modal" data-bs-target="#uploadModal">
+      <i class="bi bi-cloud-arrow-up"></i><span>Upload dataset</span>
+    </button>
+    {% if current %}
+    <div class="dp-dataset-chip" title="{{ current.filename }}">
+      <i class="bi bi-database"></i>
+      <div>
+        <strong>{{ current.filename }}</strong>
+        <span>{{ current.rows|number }} rows, {{ current.format }}</span>
+      </div>
+    </div>
+    {% else %}
+    <p class="dp-rail-note">No dataset yet. Upload a file to build your dashboard.</p>
+    {% endif %}
+  </div>
+</aside>
